@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP2I Informatique — 3.1 Types et abstraction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,600;0,9..40,800;1,9..40,300&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c0c;
+  --surface: #0d1414;
+  --surface2: #111c1c;
+  --border: #1e2e2e;
+  --accent: #2dd4bf;
+  --accent2: #fb923c;
+  --accent3: #a78bfa;
+  --warn: #fbbf24;
+  --text: #e2eded;
+  --text-muted: #4d7070;
+  --text-dim: #8ab0b0;
+  --c-color: #60a5fa;
+  --ocaml-color: #fb923c;
+  --radius: 12px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(45,212,191,.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(251,146,60,.03) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+/* Animated hex grid background */
+body::after {
+  content:'';
+  position:fixed;inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17' fill='none' stroke='rgba(45,212,191,0.03)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 60px 52px;
+  pointer-events:none;z-index:0;
+  animation: driftGrid 40s linear infinite;
+}
+@keyframes driftGrid { from{background-position:0 0} to{background-position:60px 52px} }
+
+.page{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:40px 24px 80px;}
+
+/* ─── HEADER ─── */
+header{margin-bottom:52px;}
+.breadcrumb{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.breadcrumb span{color:var(--accent);}
+.breadcrumb a{color:var(--text-muted);text-decoration:none;transition:color .15s;}
+.breadcrumb a:hover{color:var(--accent);}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;}
+h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.subtitle{margin-top:12px;color:var(--text-dim);font-size:1.05rem;font-weight:300;max-width:620px;line-height:1.6;}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+.tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px;border:1px solid;}
+.tag-s1{color:var(--accent);border-color:rgba(45,212,191,.3);background:rgba(45,212,191,.07);}
+.tag-lang{color:var(--c-color);border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.07);}
+.tag-lang2{color:var(--ocaml-color);border-color:rgba(251,146,60,.3);background:rgba(251,146,60,.07);}
+.tag-theme{color:var(--accent3);border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.07);}
+
+/* Progress */
+.progress-bar{background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:10px 18px;display:flex;align-items:center;gap:14px;margin-bottom:36px;}
+.progress-track{flex:1;height:4px;background:var(--border);border-radius:2px;}
+.progress-fill{height:4px;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:2px;width:0;transition:width .5s ease;}
+.progress-info{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--text-muted);white-space:nowrap;}
+
+/* Section cards */
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden;transition:border-color .2s;}
+.section-card:hover{border-color:rgba(45,212,191,.25);}
+.section-card.open .section-body{display:block;}
+.section-card.open .section-chevron{transform:rotate(180deg);}
+.section-header{display:flex;align-items:center;gap:16px;padding:20px 24px;cursor:pointer;user-select:none;}
+.section-number{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--accent);min-width:24px;}
+.section-title{font-weight:600;font-size:1.05rem;flex:1;}
+.section-chevron{width:20px;height:20px;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .3s,border-color .2s;font-size:10px;color:var(--text-muted);}
+.section-card:hover .section-chevron{border-color:var(--accent);color:var(--accent);}
+.section-chevron::after{content:'▼';}
+.section-body{display:none;padding:0 24px 28px;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+h2{font-size:1.45rem;font-weight:800;margin:28px 0 14px;letter-spacing:-.01em;}
+h3{font-size:1.05rem;font-weight:600;margin:22px 0 10px;color:var(--text-dim);}
+p{color:var(--text-dim);line-height:1.7;margin-bottom:14px;font-size:.95rem;}
+strong{color:var(--text);}
+
+/* Programme table */
+.prog-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.88rem;}
+.prog-table th{background:var(--surface2);border:1px solid var(--border);padding:10px 14px;text-align:left;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;}
+.prog-table td{border:1px solid var(--border);padding:12px 14px;color:var(--text-dim);line-height:1.55;vertical-align:top;}
+.prog-table tr:hover td{background:rgba(45,212,191,.03);}
+.prog-table td:first-child{color:var(--text);font-weight:600;font-size:.85rem;}
+
+/* Def blocks */
+.def-block{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0;}
+.def-block.warn{border-left-color:var(--warn);}
+.def-block.ocaml{border-left-color:var(--ocaml-color);}
+.def-block.c{border-left-color:var(--c-color);}
+.def-block.purple{border-left-color:var(--accent3);}
+.def-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.def-block.warn .def-label{color:var(--warn);}
+.def-block.ocaml .def-label{color:var(--ocaml-color);}
+.def-block.c .def-label{color:var(--c-color);}
+.def-block.purple .def-label{color:var(--accent3);}
+.def-text{font-size:.9rem;color:var(--text-dim);line-height:1.6;}
+.def-text code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;font-size:.82rem;color:var(--text);}
+
+/* Type cards grid */
+.type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:18px 0;}
+.type-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px 14px;transition:all .2s;cursor:default;}
+.type-card:hover{transform:translateY(-2px);border-color:rgba(45,212,191,.3);}
+.type-badge{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;margin-bottom:10px;display:inline-block;}
+.tb-prim{color:var(--accent);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);}
+.tb-ptr{color:var(--warn);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);}
+.tb-comp{color:var(--accent3);background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);}
+.tb-abs{color:var(--ocaml-color);background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);}
+.type-name{font-weight:700;font-size:.9rem;margin-bottom:5px;}
+.type-c{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--c-color);margin-bottom:3px;}
+.type-ocaml{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--ocaml-color);}
+.type-desc{font-size:.78rem;color:var(--text-muted);margin-top:6px;line-height:1.4;}
+
+/* Memory visualizer */
+.mem-viz{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:22px;margin:18px 0;}
+.mem-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;}
+.mem-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.mem-region{border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.mem-region-title{padding:8px 12px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+.mem-stack .mem-region-title{color:var(--c-color);background:rgba(96,165,250,.07);}
+.mem-heap .mem-region-title{color:var(--warn);background:rgba(251,191,36,.07);}
+.mem-cell{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.76rem;transition:background .2s;}
+.mem-cell:last-child{border-bottom:none;}
+.mem-cell:hover{background:rgba(45,212,191,.05);}
+.mem-addr{color:var(--text-muted);font-size:.7rem;}
+.mem-name{color:var(--text);}
+.mem-val{color:var(--accent);font-weight:600;}
+.mem-val.ptr{color:var(--warn);}
+.mem-val.freed{color:var(--accent3);text-decoration:line-through;opacity:.5;}
+.mem-arrow{text-align:center;padding:12px;color:var(--warn);font-size:.8rem;}
+.mem-controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+
+/* TAD interactive */
+.tad-container{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:22px;margin:18px 0;}
+.tad-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+.tad-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent3);}
+.tad-ops{display:flex;gap:8px;flex-wrap:wrap;}
+.tad-op-btn{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.06em;padding:6px 14px;border-radius:6px;border:1px solid;background:transparent;cursor:pointer;transition:all .15s;}
+.tad-op-btn.constructor{color:var(--accent);border-color:rgba(45,212,191,.3);}
+.tad-op-btn.constructor:hover{background:rgba(45,212,191,.1);}
+.tad-op-btn.accessor{color:var(--c-color);border-color:rgba(96,165,250,.3);}
+.tad-op-btn.accessor:hover{background:rgba(96,165,250,.1);}
+.tad-op-btn.transformer{color:var(--ocaml-color);border-color:rgba(251,146,60,.3);}
+.tad-op-btn.transformer:hover{background:rgba(251,146,60,.1);}
+.tad-state{font-family:'JetBrains Mono',monospace;font-size:.82rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;min-height:64px;color:var(--text);line-height:1.7;margin-bottom:12px;transition:all .2s;}
+.tad-log{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-muted);line-height:1.8;max-height:120px;overflow-y:auto;}
+.tad-log .log-ok{color:var(--accent);}
+.tad-log .log-err{color:var(--accent3);}
+.tad-input-row{display:flex;gap:8px;margin-bottom:12px;align-items:center;}
+.tad-input{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.82rem;padding:7px 12px;width:80px;outline:none;transition:border-color .15s;}
+.tad-input:focus{border-color:var(--accent);}
+
+/* Mut/Immut comparison */
+.mut-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+.mut-card{background:var(--surface2);border-radius:10px;padding:18px;border:1px solid var(--border);}
+.mut-card h4{font-size:.85rem;margin-bottom:12px;font-family:'Space Mono',monospace;letter-spacing:.06em;}
+.mut-card.mutable h4{color:var(--warn);}
+.mut-card.immutable h4{color:var(--accent);}
+.mut-demo{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.75;color:var(--text-dim);}
+.mut-demo .keyword{color:var(--accent3);}
+.mut-demo .val{color:var(--accent);}
+.mut-demo .cmt{color:var(--text-muted);}
+.mut-demo .changed{color:var(--warn);}
+.mut-demo .binding{color:var(--ocaml-color);}
+
+/* Code section */
+.code-tabs{display:flex;gap:4px;margin-bottom:-1px;padding-top:20px;}
+.code-tab{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;padding:7px 16px;border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s;}
+.code-tab.active-c{color:var(--c-color);border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.08);}
+.code-tab.active-ocaml{color:var(--ocaml-color);border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.08);}
+.code-panel{display:none;}
+.code-panel.active{display:block;}
+.active-c-panel{border:1px solid rgba(96,165,250,.3);border-radius:0 8px 8px 8px;}
+.active-ocaml-panel{border:1px solid rgba(251,146,60,.3);border-radius:8px 8px 8px 8px;}
+.code-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface2);flex-wrap:wrap;}
+.lang-badge{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:4px;}
+.lang-c{color:var(--c-color);background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);}
+.lang-ocaml{color:var(--ocaml-color);background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.25);}
+.toolbar-spacer{flex:1;}
+.btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.06em;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s;}
+.btn:hover{color:var(--text);border-color:var(--accent);}
+.btn-run:hover{color:var(--accent);border-color:var(--accent);background:rgba(45,212,191,.07);}
+.btn-dl:hover{color:var(--c-color);border-color:var(--c-color);}
+.btn-reset:hover{color:var(--accent3);border-color:var(--accent3);}
+.code-editor{display:block;width:100%;min-height:260px;background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.65;padding:18px 20px;border:none;outline:none;resize:vertical;tab-size:2;}
+.code-output{background:#020a0a;border-top:1px solid var(--border);max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.code-output.visible{max-height:200px;}
+.output-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);padding:8px 20px 4px;border-bottom:1px solid rgba(255,255,255,.05);}
+.output-content{padding:10px 20px 14px;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent);line-height:1.6;}
+
+/* Quiz */
+.timer-bar{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:16px 0 20px;flex-wrap:wrap;gap:12px;}
+.timer-digits{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent);letter-spacing:.08em;min-width:70px;transition:color .3s;}
+.timer-digits.hidden-timer{filter:blur(6px);user-select:none;}
+.timer-controls{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-timer{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.07em;padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all .15s;}
+.btn-timer:hover{border-color:var(--accent);color:var(--accent);background:rgba(45,212,191,.08);}
+.btn-timer.paused{border-color:var(--warn);color:var(--warn);}
+.quiz-controls-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.quiz-meta{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--text-muted);}
+.btn-new-quiz{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.07em;padding:9px 18px;border-radius:8px;border:1px solid var(--accent);background:rgba(45,212,191,.08);color:var(--accent);cursor:pointer;transition:all .15s;}
+.btn-new-quiz:hover{background:rgba(45,212,191,.16);transform:translateY(-1px);}
+.quiz-container{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:12px;}
+.quiz-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;}
+.quiz-question{font-weight:600;margin-bottom:14px;line-height:1.5;font-size:.95rem;}
+.quiz-question code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.09);padding:2px 6px;border-radius:4px;font-size:.85em;}
+.quiz-options{display:flex;flex-direction:column;gap:8px;}
+.quiz-option{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all .15s;font-size:.9rem;color:var(--text-dim);line-height:1.45;}
+.quiz-option:hover:not(.answered){border-color:var(--accent);color:var(--text);background:rgba(45,212,191,.06);}
+.quiz-indicator{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.quiz-option.correct{border-color:var(--accent);background:rgba(45,212,191,.08);color:var(--text);}
+.quiz-option.correct .quiz-indicator{border-color:var(--accent);color:var(--accent);}
+.quiz-option.wrong{border-color:var(--accent3);background:rgba(167,139,250,.06);}
+.quiz-option.wrong .quiz-indicator{border-color:var(--accent3);color:var(--accent3);}
+.quiz-feedback{font-size:.85rem;margin-top:12px;padding:8px 12px;border-radius:6px;background:rgba(255,255,255,.04);display:none;line-height:1.5;}
+.quiz-feedback.visible{display:block;}
+.score-panel{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:32px;text-align:center;margin-top:24px;}
+.score-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;}
+.score-value{font-size:3rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.score-time{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--text-muted);margin-top:8px;}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:8px;}
+.contact-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;transition:all .2s;}
+.contact-card:hover{border-color:rgba(45,212,191,.35);transform:translateY(-2px);}
+.contact-icon{font-size:1.8rem;}
+.contact-title{font-weight:700;font-size:.95rem;}
+.contact-desc{font-size:.78rem;color:var(--text-muted);line-height:1.5;}
+.qr-canvas{border-radius:8px;background:#fff;padding:6px;width:148px;height:148px;image-rendering:pixelated;}
+.contact-link{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--accent);text-decoration:none;border:1px solid rgba(45,212,191,.3);padding:5px 12px;border-radius:6px;transition:all .15s;}
+.contact-link:hover{background:rgba(45,212,191,.1);}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+@media(max-width:640px){
+  .mem-layout{grid-template-columns:1fr;}
+  .mut-grid{grid-template-columns:1fr;}
+  .type-grid{grid-template-columns:repeat(2,1fr);}
+  .contact-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<header>
+  <div class="breadcrumb">
+    MP2I / MPI — Informatique
+    <span>›</span>
+    <a href="mp2i_algo_programmes.html">3. Structures de données</a>
+    <span>›</span>
+    <span>3.1 Types et abstraction</span>
+  </div>
+  <h1>Types &amp;<br><em>Abstraction</em></h1>
+  <p class="subtitle">Types primitifs, pointeurs, allocation dynamique et structures de données abstraites — les fondations sur lesquelles reposent tous les algorithmes.</p>
+  <div class="tag-row">
+    <span class="tag tag-s1">S1</span>
+    <span class="tag tag-lang">C99</span>
+    <span class="tag tag-lang2">OCaml</span>
+    <span class="tag tag-theme">Abstraction</span>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-bar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-info" id="progressText">0 / 5 vus</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     01 — PROGRAMME OFFICIEL
+══════════════════════════════════════ -->
+<div class="section-card" id="card1">
+  <div class="section-header" onclick="toggleCard('card1')">
+    <div class="section-number">01</div>
+    <div class="section-title">Notions du programme officiel</div>
+    <div class="section-chevron"></div>
+  </div>
+  <div class="section-body">
+    <p style="margin-top:14px;">Extrait exact du <a href="https://www.inkshares.com/books/ghislaine-maxwell-privilege-power-perversion/book_segments/meeting-jeffrey#_ftnref2" target="_blank">BO 2021</a> — section <strong>3.1 Types et abstraction</strong>.</p>
+    <table class="prog-table">
+      <thead><tr><th>Notion</th><th>Commentaires officiels</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Type prédéfini (booléen, entier, flottant) · Pointeur · Type paramétré (tableau) · Type composé · Tableaux statiques · Allocation (<code>malloc</code>) et désallocation (<code>free</code>) dynamique</td>
+          <td>On se limite à une présentation <strong>pratique</strong> des types en les illustrant avec les langages du programme. Un étudiant est capable d'inférer un type à la lecture d'un fragment de code — toute théorie du typage est hors programme.</td>
+        </tr>
+        <tr>
+          <td>Définition d'une structure de données abstraite comme un type muni d'opérations</td>
+          <td>On parle de <strong>constructeur</strong> pour l'initialisation d'une structure, d'<strong>accesseur</strong> pour récupérer une valeur, et de <strong>transformateur</strong> pour modifier l'état. On montre l'intérêt d'une SDA en terme de <strong>modularité</strong>. On distingue la notion de SDA abstraite de son <strong>implémentation</strong>. La notion de classe et la POO sont hors programme.</td>
+        </tr>
+        <tr>
+          <td>Distinction entre structure de données mutable et immuable</td>
+          <td>Illustrée en langage <strong>OCaml</strong>.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="def-block" style="margin-top:20px;">
+      <div class="def-label">Hors programme</div>
+      <div class="def-text">Toute théorie du typage · classes et POO · structures de données arborescentes mutables avec pointeurs (connues mais pas maîtrisées de façon autonome).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     02 — COURS
+══════════════════════════════════════ -->
+<div class="section-card" id="card2">
+  <div class="section-header" onclick="toggleCard('card2')">
+    <div class="section-number">02</div>
+    <div class="section-title">Rappels de cours</div>
+    <div class="section-chevron"></div>
+  </div>
+  <div class="section-body">
+
+    <h2>2.1 — Types primitifs et composés</h2>
+    <p>Un <strong>type</strong> est un ensemble de valeurs avec des opérations associées. Il détermine la taille en mémoire et le comportement des opérations.</p>
+
+    <div class="type-grid">
+      <div class="type-card">
+        <span class="type-badge tb-prim">primitif</span>
+        <div class="type-name">Booléen</div>
+        <div class="type-c">C : _Bool / stdbool</div>
+        <div class="type-ocaml">OCaml : bool</div>
+        <div class="type-desc">Valeurs : true / false. En C, tout entier ≠ 0 est vrai.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-prim">primitif</span>
+        <div class="type-name">Entier</div>
+        <div class="type-c">C : int, long, size_t…</div>
+        <div class="type-ocaml">OCaml : int (63 bits)</div>
+        <div class="type-desc">Taille variable en C (dépend de l'architecture). Fixe en OCaml.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-prim">primitif</span>
+        <div class="type-name">Flottant</div>
+        <div class="type-c">C : double (64 bits)</div>
+        <div class="type-ocaml">OCaml : float (64 bits)</div>
+        <div class="type-desc">IEEE 754 double précision. Précision ~10⁻¹⁶.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-ptr">pointeur</span>
+        <div class="type-name">Pointeur</div>
+        <div class="type-c">C : int*, char*…</div>
+        <div class="type-ocaml">OCaml : référence ref</div>
+        <div class="type-desc">Adresse mémoire d'une valeur. Nul = NULL en C, option en OCaml.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-comp">composé</span>
+        <div class="type-name">Tableau statique</div>
+        <div class="type-c">C : int t[N]</div>
+        <div class="type-ocaml">OCaml : int array</div>
+        <div class="type-desc">Taille fixée à la compilation en C. Vérification des bornes en OCaml.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-comp">composé</span>
+        <div class="type-name">Type composé</div>
+        <div class="type-c">C : struct</div>
+        <div class="type-ocaml">OCaml : record / tuple</div>
+        <div class="type-desc">Regroupe plusieurs champs de types différents.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-comp">paramétré</span>
+        <div class="type-name">Type paramétré</div>
+        <div class="type-c">C : void* (non typé)</div>
+        <div class="type-ocaml">OCaml : 'a list, 'a array</div>
+        <div class="type-desc">Type générique. OCaml vérifie le paramètre à la compilation.</div>
+      </div>
+      <div class="type-card">
+        <span class="type-badge tb-abs">abstrait</span>
+        <div class="type-name">SDA abstraite</div>
+        <div class="type-c">C : struct + fonctions</div>
+        <div class="type-ocaml">OCaml : module</div>
+        <div class="type-desc">Interface définie par ses opérations, indépendante de l'implémentation.</div>
+      </div>
+    </div>
+
+    <h2>2.2 — Pointeurs et allocation dynamique en C</h2>
+    <p>Un <strong>pointeur</strong> <code>int *p</code> contient l'<em>adresse</em> d'un entier. L'opérateur <code>*p</code> déréférence — accède à la valeur pointée. L'opérateur <code>&amp;x</code> retourne l'adresse de <code>x</code>.</p>
+
+    <div class="def-block c">
+      <div class="def-label">Allocation dynamique</div>
+      <div class="def-text">
+        <code>malloc(n * sizeof(int))</code> — alloue <em>n</em> entiers sur le <strong>tas</strong>, retourne <code>void*</code> ou <code>NULL</code> si échec.<br>
+        <code>free(p)</code> — libère la mémoire. <strong>Obligatoire</strong> pour éviter les fuites mémoire.<br>
+        <code>calloc(n, sizeof(int))</code> — alloue et initialise à zéro.<br>
+        <code>realloc(p, new_size)</code> — redimensionne une zone allouée.
+      </div>
+    </div>
+
+    <!-- Memory visualizer interactive -->
+    <div class="mem-viz">
+      <div class="mem-title">⚙ Visualiseur mémoire interactif — pile vs tas</div>
+      <div class="mem-layout">
+        <div class="mem-region mem-stack">
+          <div class="mem-region-title">📚 Pile (Stack) — variables locales</div>
+          <div id="stackCells">
+            <div class="mem-cell"><span class="mem-name">main::a</span><span class="mem-val">42</span><span class="mem-addr">0x7ffd10</span></div>
+            <div class="mem-cell"><span class="mem-name">main::p</span><span class="mem-val ptr">→ 0x555a20</span><span class="mem-addr">0x7ffd08</span></div>
+          </div>
+        </div>
+        <div class="mem-region mem-heap">
+          <div class="mem-region-title">🗑 Tas (Heap) — malloc / free</div>
+          <div id="heapCells">
+            <div class="mem-cell" id="heap-cell-0"><span class="mem-name">[0]</span><span class="mem-val">10</span><span class="mem-addr">0x555a20</span></div>
+            <div class="mem-cell" id="heap-cell-1"><span class="mem-name">[1]</span><span class="mem-val">20</span><span class="mem-addr">0x555a24</span></div>
+            <div class="mem-cell" id="heap-cell-2"><span class="mem-name">[2]</span><span class="mem-val">30</span><span class="mem-addr">0x555a28</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mem-controls">
+        <button class="btn btn-run" onclick="memAlloc()">+ malloc(3×int)</button>
+        <button class="btn btn-reset" onclick="memFree()">✕ free(p)</button>
+        <button class="btn" onclick="memReset()">↺ Réinitialiser</button>
+      </div>
+      <div id="memLog" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-muted);margin-top:10px;min-height:20px;"></div>
+    </div>
+
+    <div class="def-block warn">
+      <div class="def-label">Pièges classiques en C</div>
+      <div class="def-text">
+        <strong>Double free</strong> — libérer deux fois le même pointeur → comportement indéfini.<br>
+        <strong>Use after free</strong> — accéder à un pointeur après <code>free</code> → comportement indéfini.<br>
+        <strong>Fuite mémoire</strong> — oublier <code>free</code> → la mémoire n'est jamais récupérée.<br>
+        <strong>Segfault</strong> — déréférencer <code>NULL</code> ou un pointeur invalide.
+      </div>
+    </div>
+
+    <h2>2.3 — Structure de données abstraite (SDA)</h2>
+    <p>Une <strong>SDA</strong> est un <em>type muni d'opérations</em>. On sépare <em>l'interface</em> (ce que fait chaque opération) de <em>l'implémentation</em> (comment elle le fait). Plusieurs implémentations concrètes d'une même SDA sont interchangeables.</p>
+
+    <div class="def-block purple">
+      <div class="def-label">Trois catégories d'opérations</div>
+      <div class="def-text">
+        <span style="color:var(--accent)">● Constructeur</span> — crée / initialise une instance de la structure.<br>
+        <span style="color:var(--c-color)">● Accesseur</span> — lit une valeur sans modifier l'état. <em>Lecture seule.</em><br>
+        <span style="color:var(--ocaml-color)">● Transformateur</span> — modifie l'état de la structure (structure mutable) ou retourne une nouvelle structure (style fonctionnel).
+      </div>
+    </div>
+
+    <!-- TAD interactif : File -->
+    <div class="tad-container">
+      <div class="tad-header">
+        <div class="tad-title">🎮 TAD Interactif — File d'entiers (FIFO)</div>
+        <div class="tad-ops">
+          <button class="tad-op-btn constructor" onclick="tadCreate()">créer()</button>
+          <button class="tad-op-btn transformer" onclick="tadEnqueue()">enfiler(val)</button>
+          <button class="tad-op-btn transformer" onclick="tadDequeue()">défiler()</button>
+          <button class="tad-op-btn accessor" onclick="tadPeek()">tête()</button>
+          <button class="tad-op-btn accessor" onclick="tadSize()">taille()</button>
+          <button class="tad-op-btn accessor" onclick="tadEmpty()">estVide()</button>
+        </div>
+      </div>
+      <div class="tad-input-row">
+        <span style="font-family:'Space Mono',monospace;font-size:.8rem;color:var(--text-muted);">valeur :</span>
+        <input class="tad-input" type="number" id="tadVal" value="42" min="-999" max="999">
+        <span style="font-size:.78rem;color:var(--text-muted);">← pour enfiler</span>
+      </div>
+      <div class="tad-state" id="tadState">File : [ vide ]</div>
+      <div class="tad-log" id="tadLog"></div>
+    </div>
+
+    <div class="def-block">
+      <div class="def-label">Interface vs Implémentation</div>
+      <div class="def-text">
+        La <strong>file FIFO</strong> peut être implémentée par un tableau circulaire, une liste chaînée, ou deux piles — l'interface reste identique. C'est la modularité : on peut changer l'implémentation sans modifier le code appelant.
+      </div>
+    </div>
+
+    <h2>2.4 — Mutable vs Immuable (OCaml)</h2>
+    <p>En OCaml, les valeurs sont <strong>immuables par défaut</strong>. Pour la mutabilité, on utilise des champs <code>mutable</code> dans les records, des références (<code>ref</code>), ou des tableaux (<code>array</code>).</p>
+
+    <div class="mut-grid">
+      <div class="mut-card immutable">
+        <h4>✓ IMMUABLE — valeur liée</h4>
+        <div class="mut-demo">
+<span class="cmt">(* let crée un lien permanent *)</span>
+<span class="keyword">let</span> x = <span class="val">42</span>
+<span class="cmt">(* x = 43 → ERREUR compile *)</span>
+
+<span class="keyword">let</span> lst = [<span class="val">1</span>; <span class="val">2</span>; <span class="val">3</span>]
+<span class="cmt">(* lst ne changera jamais *)</span>
+
+<span class="keyword">let</span> lst2 = <span class="val">0</span> :: lst
+<span class="cmt">(* nouvelle liste, lst intact *)</span>
+<span class="binding">lst2 = [0; 1; 2; 3]  ✓</span>
+        </div>
+      </div>
+      <div class="mut-card mutable">
+        <h4>⚡ MUTABLE — référence / array</h4>
+        <div class="mut-demo">
+<span class="cmt">(* ref crée une boîte mutable *)</span>
+<span class="keyword">let</span> x = ref <span class="val">42</span>
+x := <span class="changed">43</span>  <span class="cmt">(* modifie x *)</span>
+Printf.printf <span class="val">"%d"</span> !x
+<span class="binding">(* affiche : 43 *)</span>
+
+<span class="cmt">(* array est mutable *)</span>
+<span class="keyword">let</span> t = [| <span class="val">1</span>; <span class="val">2</span>; <span class="val">3</span> |]
+t.(<span class="val">0</span>) &lt;- <span class="changed">99</span>
+<span class="binding">(* t = [|99; 2; 3|] *)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="def-block ocaml">
+      <div class="def-label">Record avec champ mutable en OCaml</div>
+      <div class="def-text">
+        <code>type compteur = { mutable valeur : int }</code><br>
+        <code>let c = { valeur = 0 }</code><br>
+        <code>c.valeur &lt;- c.valeur + 1</code> — seul le champ <code>valeur</code> est modifiable, pas <code>c</code> lui-même.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     03 — EXEMPLES DE CODE
+══════════════════════════════════════ -->
+<div class="section-card" id="card3">
+  <div class="section-header" onclick="toggleCard('card3')">
+    <div class="section-number">03</div>
+    <div class="section-title">Exemples de code en C et OCaml</div>
+    <div class="section-chevron"></div>
+  </div>
+  <div class="section-body">
+    <p style="margin-top:14px;">Chaque exemple illustre une notion clé de la section 3.1.</p>
+
+    <!-- Ex 1 : Types et pointeurs -->
+    <h3>① Types et pointeurs — manipulation de base</h3>
+    <div id="ex1-tabs" class="code-tabs">
+      <button class="code-tab active-c" onclick="switchTab('ex1','c',this)">C</button>
+      <button class="code-tab" onclick="switchTab('ex1','ocaml',this)">OCaml</button>
+    </div>
+    <div id="ex1-c" class="code-panel active active-c-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-c">C99</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex1-c')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex1-c','types.c')">↓ .c</button>
+        <button class="btn btn-reset" onclick="resetCode('ex1-c')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex1-c-editor" spellcheck="false">#include <stdio.h>
+#include <stdbool.h>
+#include <assert.h>
+
+/* Illustration des types primitifs et composés en C */
+
+/* Type composé (struct) */
+typedef struct {
+    int x;
+    int y;
+} Point;
+
+/* Type paramétré simulé : tableau de n doubles
+ * En C, void* perd l'information de type — d'où l'importance
+ * de documenter explicitement le type des éléments */
+double somme(double *tab, int n) {
+    /* Précondition : tab != NULL, n >= 0 */
+    assert(tab != NULL && n >= 0);
+    double s = 0.0;
+    for (int i = 0; i < n; i++) s += tab[i];
+    return s;
+}
+
+int main(void) {
+    /* Types primitifs */
+    int    a = 42;
+    double f = 3.14;
+    bool   b = true;
+
+    /* Pointeur : p pointe vers a */
+    int *p = &a;
+    printf("a = %d, *p = %d (même valeur)\n", a, *p);
+    *p = 100;           /* modifie a via le pointeur */
+    printf("Après *p=100 : a = %d\n", a);
+
+    /* Tableau statique (taille connue à la compilation) */
+    int t[5] = {1, 2, 3, 4, 5};
+    printf("t[2] = %d\n", t[2]);
+
+    /* Type composé */
+    Point orig = {0, 0};
+    Point *pp = &orig;
+    pp->x = 3;          /* accès via pointeur : (*pp).x */
+    pp->y = 4;
+    printf("Point = (%d, %d)\n", pp->x, pp->y);
+
+    /* Allocation dynamique */
+    double *tab = malloc(4 * sizeof(double));
+    assert(tab != NULL);
+    tab[0]=1.0; tab[1]=2.0; tab[2]=3.0; tab[3]=4.0;
+    printf("Somme = %.1f\n", somme(tab, 4));
+    free(tab);          /* libération obligatoire */
+
+    return 0;
+}</textarea>
+      <div class="code-output" id="ex1-c-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+    <div id="ex1-ocaml" class="code-panel active-ocaml-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-ocaml">OCaml</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex1-ocaml')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex1-ocaml','types.ml')">↓ .ml</button>
+        <button class="btn btn-reset" onclick="resetCode('ex1-ocaml')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex1-ocaml-editor" spellcheck="false">(* Illustration des types en OCaml *)
+
+(* Type composé : record immuable *)
+type point = { x : int; y : int }
+
+(* Type composé avec champ mutable *)
+type point_mut = { mutable mx : int; mutable my : int }
+
+(* Type paramétré : 'a array — le compilateur vérifie le paramètre *)
+let somme (tab : float array) : float =
+  Array.fold_left (+.) 0.0 tab
+
+let () =
+  (* Types primitifs *)
+  let a : int   = 42   in
+  let f : float = 3.14 in
+  let b : bool  = true in
+  Printf.printf "a=%d  f=%.2f  b=%b\n" a f b;
+
+  (* Record immuable *)
+  let orig = { x = 0; y = 0 } in
+  (* { orig with x = 3 } crée un NOUVEAU record — orig inchangé *)
+  let p2 = { orig with x = 3; y = 4 } in
+  Printf.printf "orig=(%d,%d)  p2=(%d,%d)\n" orig.x orig.y p2.x p2.y;
+
+  (* Record mutable *)
+  let pm = { mx = 0; my = 0 } in
+  pm.mx <- 3; pm.my <- 4;  (* modification en place *)
+  Printf.printf "pm=(%d,%d)\n" pm.mx pm.my;
+
+  (* Référence : boîte mutable *)
+  let r = ref 42 in
+  r := 100;
+  Printf.printf "r = %d\n" !r;
+
+  (* Tableau : type paramétré mutable *)
+  let t = [| 1.0; 2.0; 3.0; 4.0 |] in
+  Printf.printf "somme = %.1f\n" (somme t)</textarea>
+      <div class="code-output" id="ex1-ocaml-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+
+    <!-- Ex 2 : SDA — File -->
+    <h3 style="margin-top:28px;">② SDA complète — File FIFO (deux implémentations)</h3>
+    <p>Même interface (constructeur / accesseur / transformateur), deux implémentations interchangeables.</p>
+    <div id="ex2-tabs" class="code-tabs">
+      <button class="code-tab active-c" onclick="switchTab('ex2','c',this)">C — tableau circulaire</button>
+      <button class="code-tab" onclick="switchTab('ex2','ocaml',this)">OCaml — deux listes</button>
+    </div>
+    <div id="ex2-c" class="code-panel active active-c-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-c">C99</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex2-c')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex2-c','file.c')">↓ .c</button>
+        <button class="btn btn-reset" onclick="resetCode('ex2-c')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex2-c-editor" spellcheck="false">#include <stdio.h>
+#include <assert.h>
+#include <stdbool.h>
+
+/* ── SDA File FIFO — implémentation par tableau circulaire ──
+ *
+ * Invariant de structure :
+ *   0 <= taille <= CAPACITE
+ *   Les éléments occupent les indices tete, (tete+1)%CAP, ...
+ *
+ * Complexité : toutes les opérations en O(1) amorti
+ */
+
+#define CAPACITE 8
+
+typedef struct {
+    int data[CAPACITE];
+    int tete;    /* indice du premier élément */
+    int taille;  /* nombre d'éléments */
+} File;
+
+/* ── Constructeur ── */
+void file_creer(File *f) {
+    /* Postcondition : file vide */
+    assert(f != NULL);
+    f->tete = 0;
+    f->taille = 0;
+}
+
+/* ── Accesseurs ── */
+bool file_est_vide(const File *f) { return f->taille == 0; }
+bool file_est_pleine(const File *f) { return f->taille == CAPACITE; }
+int  file_taille(const File *f) { return f->taille; }
+
+int file_tete(const File *f) {
+    /* Précondition : file non vide */
+    assert(!file_est_vide(f));
+    return f->data[f->tete];
+}
+
+/* ── Transformateurs ── */
+void file_enfiler(File *f, int val) {
+    /* Précondition : file non pleine */
+    assert(!file_est_pleine(f));
+    /* L'indice circulaire évite de décaler les éléments — O(1) */
+    int idx = (f->tete + f->taille) % CAPACITE;
+    f->data[idx] = val;
+    f->taille++;
+}
+
+int file_defiler(File *f) {
+    /* Précondition : file non vide */
+    assert(!file_est_vide(f));
+    int val = f->data[f->tete];
+    f->tete = (f->tete + 1) % CAPACITE; /* avance circulairement */
+    f->taille--;
+    return val;
+}
+
+int main(void) {
+    File f;
+    file_creer(&f);
+
+    file_enfiler(&f, 10);
+    file_enfiler(&f, 20);
+    file_enfiler(&f, 30);
+    printf("Taille : %d, Tête : %d\n", file_taille(&f), file_tete(&f));
+
+    printf("Défiler : %d\n", file_defiler(&f));
+    printf("Défiler : %d\n", file_defiler(&f));
+    printf("Taille : %d\n", file_taille(&f));
+    return 0;
+}</textarea>
+      <div class="code-output" id="ex2-c-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+    <div id="ex2-ocaml" class="code-panel active-ocaml-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-ocaml">OCaml</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex2-ocaml')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex2-ocaml','file.ml')">↓ .ml</button>
+        <button class="btn btn-reset" onclick="resetCode('ex2-ocaml')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex2-ocaml-editor" spellcheck="false">(* ── SDA File FIFO — implémentation par deux listes ──
+ *
+ * Représentation : (entree, sortie) où
+ *   - entree : liste où on ajoute en tête (enfiler)
+ *   - sortie : liste depuis laquelle on retire (défiler)
+ *
+ * Invariant : si sortie = [], alors entree = []
+ *   (on transfère entree dans sortie quand sortie est vide)
+ *
+ * Intérêt : enfiler et défiler sont O(1) amorti
+ *   (le renversement coûte O(n) mais est rare)
+ *)
+
+type 'a file = { entree : 'a list; sortie : 'a list }
+
+(* ── Constructeur ── *)
+let creer () : 'a file = { entree = []; sortie = [] }
+
+(* ── Accesseurs ── *)
+let est_vide (f : 'a file) = f.entree = [] && f.sortie = []
+let taille   (f : 'a file) = List.length f.entree + List.length f.sortie
+
+let tete (f : 'a file) =
+  (* Précondition : file non vide *)
+  match f.sortie with
+  | x :: _ -> x
+  | []     -> match List.rev f.entree with
+              | x :: _ -> x
+              | []     -> failwith "file vide"
+
+(* ── Normalisation interne ──
+ * Garantit que sortie est non vide si la file est non vide.
+ * Appelée après chaque opération : maintient l'invariant *)
+let normaliser f =
+  match f.sortie with
+  | [] -> { entree = []; sortie = List.rev f.entree }
+  | _  -> f
+
+(* ── Transformateurs ── *)
+let enfiler (x : 'a) (f : 'a file) : 'a file =
+  normaliser { f with entree = x :: f.entree }
+
+let defiler (f : 'a file) : 'a * 'a file =
+  (* Précondition : file non vide *)
+  match f.sortie with
+  | []     -> failwith "file vide"
+  | x :: r -> (x, normaliser { f with sortie = r })
+
+let () =
+  let f = creer () in
+  let f = enfiler 10 f in
+  let f = enfiler 20 f in
+  let f = enfiler 30 f in
+  Printf.printf "Taille : %d, Tête : %d\n" (taille f) (tete f);
+  let (v, f) = defiler f in Printf.printf "Défiler : %d\n" v;
+  let (v, f) = defiler f in Printf.printf "Défiler : %d\n" v;
+  Printf.printf "Taille : %d\n" (taille f)</textarea>
+      <div class="code-output" id="ex2-ocaml-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+
+    <!-- Ex 3 : Mutable vs Immuable -->
+    <h3 style="margin-top:28px;">③ Mutable vs Immuable — compteur en OCaml</h3>
+    <div id="ex3-tabs" class="code-tabs">
+      <button class="code-tab active-c" onclick="switchTab('ex3','c',this)">C — mutable</button>
+      <button class="code-tab" onclick="switchTab('ex3','ocaml',this)">OCaml — comparaison</button>
+    </div>
+    <div id="ex3-c" class="code-panel active active-c-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-c">C99</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex3-c')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex3-c','compteur.c')">↓ .c</button>
+        <button class="btn btn-reset" onclick="resetCode('ex3-c')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex3-c-editor" spellcheck="false">#include <stdio.h>
+#include <assert.h>
+
+/* Compteur mutable en C — toutes les structures sont mutables par défaut */
+typedef struct {
+    int valeur;
+    int pas;     /* incrément */
+} Compteur;
+
+/* Constructeur */
+Compteur compteur_creer(int debut, int pas) {
+    assert(pas > 0);
+    return (Compteur){ .valeur = debut, .pas = pas };
+}
+
+/* Accesseurs */
+int compteur_lire(const Compteur *c) { return c->valeur; }
+
+/* Transformateurs — modifient l'état en place */
+void compteur_incrementer(Compteur *c) { c->valeur += c->pas; }
+void compteur_reset(Compteur *c, int val) { c->valeur = val; }
+
+int main(void) {
+    Compteur c = compteur_creer(0, 2);
+    printf("Initial : %d\n", compteur_lire(&c));
+    compteur_incrementer(&c);
+    compteur_incrementer(&c);
+    printf("Après 2 incréments (pas=2) : %d\n", compteur_lire(&c));
+    compteur_reset(&c, 0);
+    printf("Après reset : %d\n", compteur_lire(&c));
+    return 0;
+}</textarea>
+      <div class="code-output" id="ex3-c-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+    <div id="ex3-ocaml" class="code-panel active-ocaml-panel">
+      <div class="code-toolbar">
+        <span class="lang-badge lang-ocaml">OCaml</span>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-run" onclick="runCode('ex3-ocaml')">▶ Simuler</button>
+        <button class="btn btn-dl" onclick="downloadCode('ex3-ocaml','compteur.ml')">↓ .ml</button>
+        <button class="btn btn-reset" onclick="resetCode('ex3-ocaml')">↺ Reset</button>
+      </div>
+      <textarea class="code-editor" id="ex3-ocaml-editor" spellcheck="false">(* Deux versions du compteur en OCaml : immuable vs mutable *)
+
+(* ── Version 1 : IMMUABLE (style fonctionnel) ──
+ * Le compteur est une valeur — chaque incrément crée un nouveau compteur
+ * Avantage : pas d'effets de bord, partage sûr entre plusieurs contextes *)
+type compteur_imm = { valeur : int; pas : int }
+
+let creer_imm debut pas = { valeur = debut; pas }
+let lire_imm c = c.valeur
+let incrementer_imm c = { c with valeur = c.valeur + c.pas }
+let reset_imm c v = { c with valeur = v }
+
+(* ── Version 2 : MUTABLE (style impératif) ──
+ * Le compteur est une boîte — l'incrément modifie l'état en place
+ * Avantage : interface similaire au C, efficace pour les boucles *)
+type compteur_mut = { mutable valeur : int; pas : int }
+
+let creer_mut debut pas = { valeur = debut; pas }
+let lire_mut c = c.valeur
+let incrementer_mut c = c.valeur <- c.valeur + c.pas
+let reset_mut c v = c.valeur <- v
+
+let () =
+  Printf.printf "=== Version immuable ===\n";
+  let c0 = creer_imm 0 2 in
+  Printf.printf "Initial : %d\n" (lire_imm c0);
+  let c1 = incrementer_imm c0 in
+  let c2 = incrementer_imm c1 in
+  Printf.printf "c0 toujours : %d (inchangé!)\n" (lire_imm c0);
+  Printf.printf "c2 après 2 incréments : %d\n" (lire_imm c2);
+
+  Printf.printf "\n=== Version mutable ===\n";
+  let cm = creer_mut 0 2 in
+  Printf.printf "Initial : %d\n" (lire_mut cm);
+  incrementer_mut cm;
+  incrementer_mut cm;
+  Printf.printf "Après 2 incréments : %d\n" (lire_mut cm);
+  reset_mut cm 0;
+  Printf.printf "Après reset : %d\n" (lire_mut cm)</textarea>
+      <div class="code-output" id="ex3-ocaml-output">
+        <div class="output-label">sortie simulée</div>
+        <div class="output-content"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     04 — QCM
+══════════════════════════════════════ -->
+<div class="section-card" id="card4">
+  <div class="section-header" onclick="toggleCard('card4')">
+    <div class="section-number">04</div>
+    <div class="section-title">Auto-évaluation — Questions de cours</div>
+    <div class="section-chevron"></div>
+  </div>
+  <div class="section-body">
+    <div class="timer-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span>⏱</span>
+        <span class="timer-digits" id="timerDigits">00:00</span>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-timer" id="btnPause" onclick="timerToggle()">⏸ Pause</button>
+        <button class="btn-timer" onclick="timerReset()">↺ Reset</button>
+        <button class="btn-timer" onclick="timerToggleVisible()" id="btnVisibility">👁 Masquer</button>
+      </div>
+    </div>
+    <div class="quiz-controls-top">
+      <div class="quiz-meta" id="quizMeta">10 questions — tirage aléatoire</div>
+      <button class="btn-new-quiz" onclick="generateQuiz()">🔀 Nouveau QCM</button>
+    </div>
+    <div id="quizArea"></div>
+    <div class="score-panel" id="scorePanel" style="display:none;">
+      <div class="score-label">Score final</div>
+      <div class="score-value" id="scoreValue">—</div>
+      <div class="score-time" id="scoreTime"></div>
+      <button class="btn-new-quiz" onclick="generateQuiz()" style="margin-top:16px;">🔀 Nouveau QCM</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     05 — CONTACT
+══════════════════════════════════════ -->
+<div class="section-card" id="card5">
+  <div class="section-header" onclick="toggleCard('card5')">
+    <div class="section-number">05</div>
+    <div class="section-title">Contact &amp; Prise de rendez-vous</div>
+    <div class="section-chevron"></div>
+  </div>
+  <div class="section-body">
+    <p style="margin-top:14px;margin-bottom:24px;">Scannez le QR code correspondant à votre profil ou cliquez sur le lien.</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-icon">📋</div>
+        <div class="contact-title">Formulaire de retour</div>
+        <div class="contact-desc">Avis, erreur ou question sur le cours.</div>
+        <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Google Forms" width="148" height="148" loading="lazy">
+        <a class="contact-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">Google Forms ↗</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">🎓</div>
+        <div class="contact-title">Élèves — 30 min</div>
+        <div class="contact-desc">Créneau individuel de 30 minutes.</div>
+        <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min" alt="QR Calendly élèves" width="148" height="148" loading="lazy">
+        <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank">Calendly ↗</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">🏫</div>
+        <div class="contact-title">Professeurs — 45 min</div>
+        <div class="contact-desc">Formation, collaboration, partenariat.</div>
+        <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min" alt="QR Calendly profs" width="148" height="148" loading="lazy">
+        <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank">Calendly ↗</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon">👨‍👩‍👧</div>
+        <div class="contact-title">Parents — 15 min</div>
+        <div class="contact-desc">Présentation de l'outil et suivi.</div>
+        <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Calendly parents" width="148" height="148" loading="lazy">
+        <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">Calendly ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+<script>
+// ─── Originals ────────────────────────────────────────────────────────────────
+const originals = {};
+document.querySelectorAll('textarea.code-editor').forEach(ta => { originals[ta.id] = ta.value; });
+
+// ─── Cards ────────────────────────────────────────────────────────────────────
+let openedCards = new Set();
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  const wasOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  if (!wasOpen) { openedCards.add(id); updateProgress(); }
+}
+function updateProgress() {
+  const total = 5, done = openedCards.size;
+  document.getElementById('progressFill').style.width = Math.round(done/total*100)+'%';
+  document.getElementById('progressText').textContent = `${done} / ${total} vus`;
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+function switchTab(prefix, lang, btn) {
+  const cP = document.getElementById(`${prefix}-c`);
+  const oP = document.getElementById(`${prefix}-ocaml`);
+  document.getElementById(`${prefix}-tabs`).querySelectorAll('.code-tab').forEach(t => t.className='code-tab');
+  if (lang==='c') { cP.classList.add('active'); oP.classList.remove('active'); btn.classList.add('active-c'); }
+  else { oP.classList.add('active'); cP.classList.remove('active'); btn.classList.add('active-ocaml'); }
+}
+
+// ─── Code utils ───────────────────────────────────────────────────────────────
+function resetCode(pid) {
+  const ta = document.getElementById(`${pid}-editor`);
+  if (ta && originals[ta.id]) ta.value = originals[ta.id];
+  const out = document.getElementById(`${pid}-output`);
+  if (out) out.classList.remove('visible');
+}
+function downloadCode(pid, fn) {
+  const ta = document.getElementById(`${pid}-editor`); if (!ta) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));
+  a.download = fn; a.click(); URL.revokeObjectURL(a.href);
+}
+const simOutputs = {
+  'ex1-c':     "a = 42, *p = 42 (même valeur)\nAprès *p=100 : a = 100\nt[2] = 3\nPoint = (3, 4)\nSomme = 10.0",
+  'ex1-ocaml': "a=42  f=3.14  b=true\norig=(0,0)  p2=(3,4)\npm=(3,4)\nr = 100\nsomme = 10.0",
+  'ex2-c':     "Taille : 3, Tête : 10\nDéfiler : 10\nDéfiler : 20\nTaille : 1",
+  'ex2-ocaml': "Taille : 3, Tête : 10\nDéfiler : 10\nDéfiler : 20\nTaille : 1",
+  'ex3-c':     "Initial : 0\nAprès 2 incréments (pas=2) : 4\nAprès reset : 0",
+  'ex3-ocaml': "=== Version immuable ===\nInitial : 0\nc0 toujours : 0 (inchangé!)\nc2 après 2 incréments : 4\n\n=== Version mutable ===\nInitial : 0\nAprès 2 incréments : 4\nAprès reset : 0"
+};
+function runCode(pid) {
+  const out = document.getElementById(`${pid}-output`); if (!out) return;
+  out.classList.add('visible');
+  const sim = simOutputs[pid];
+  out.querySelector('.output-content').innerHTML = sim
+    ? `<div>${esc(sim)}</div>`
+    : `<div style="color:var(--warn)">⚠ Simulez localement avec gcc / ocamlopt.</div>`;
+}
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+document.querySelectorAll('textarea.code-editor').forEach(ta => {
+  ta.addEventListener('keydown', e => {
+    if (e.key==='Tab') { e.preventDefault(); const s=ta.selectionStart; ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+2; }
+  });
+});
+
+// ─── Memory visualizer ────────────────────────────────────────────────────────
+let memState = 'initial';
+function memAlloc() {
+  if (memState === 'freed') {
+    document.getElementById('heapCells').innerHTML = `
+      <div class="mem-cell" id="heap-cell-0"><span class="mem-name">[0]</span><span class="mem-val">10</span><span class="mem-addr">0x555a20</span></div>
+      <div class="mem-cell" id="heap-cell-1"><span class="mem-name">[1]</span><span class="mem-val">20</span><span class="mem-addr">0x555a24</span></div>
+      <div class="mem-cell" id="heap-cell-2"><span class="mem-name">[2]</span><span class="mem-val">30</span><span class="mem-addr">0x555a28</span></div>`;
+    document.getElementById('stackCells').innerHTML = `
+      <div class="mem-cell"><span class="mem-name">main::a</span><span class="mem-val">42</span><span class="mem-addr">0x7ffd10</span></div>
+      <div class="mem-cell"><span class="mem-name">main::p</span><span class="mem-val ptr">→ 0x555a20</span><span class="mem-addr">0x7ffd08</span></div>`;
+    memState = 'initial';
+    log('malloc(3×sizeof(int)) → 0x555a20 ✓', 'ok');
+  } else {
+    log('Mémoire déjà allouée. Appelez free() d\'abord.', 'err');
+  }
+}
+function memFree() {
+  if (memState === 'initial') {
+    document.getElementById('heapCells').innerHTML = `
+      <div class="mem-cell"><span class="mem-name">[0]</span><span class="mem-val freed">freed</span><span class="mem-addr">0x555a20</span></div>
+      <div class="mem-cell"><span class="mem-name">[1]</span><span class="mem-val freed">freed</span><span class="mem-addr">0x555a24</span></div>
+      <div class="mem-cell"><span class="mem-name">[2]</span><span class="mem-val freed">freed</span><span class="mem-addr">0x555a28</span></div>`;
+    document.getElementById('stackCells').innerHTML = `
+      <div class="mem-cell"><span class="mem-name">main::a</span><span class="mem-val">42</span><span class="mem-addr">0x7ffd10</span></div>
+      <div class="mem-cell"><span class="mem-name">main::p</span><span class="mem-val freed">0x555a20 (dangling!)</span><span class="mem-addr">0x7ffd08</span></div>`;
+    memState = 'freed';
+    log('free(p) → mémoire libérée. p est maintenant un pointeur pendouillant (dangling pointer)!', 'err');
+  } else {
+    log('Double free! Comportement indéfini.', 'err');
+  }
+}
+function memReset() {
+  memState = 'initial';
+  document.getElementById('heapCells').innerHTML = `
+    <div class="mem-cell"><span class="mem-name">[0]</span><span class="mem-val">10</span><span class="mem-addr">0x555a20</span></div>
+    <div class="mem-cell"><span class="mem-name">[1]</span><span class="mem-val">20</span><span class="mem-addr">0x555a24</span></div>
+    <div class="mem-cell"><span class="mem-name">[2]</span><span class="mem-val">30</span><span class="mem-addr">0x555a28</span></div>`;
+  document.getElementById('stackCells').innerHTML = `
+    <div class="mem-cell"><span class="mem-name">main::a</span><span class="mem-val">42</span><span class="mem-addr">0x7ffd10</span></div>
+    <div class="mem-cell"><span class="mem-name">main::p</span><span class="mem-val ptr">→ 0x555a20</span><span class="mem-addr">0x7ffd08</span></div>`;
+  document.getElementById('memLog').textContent = '';
+}
+function log(msg, type) {
+  const el = document.getElementById('memLog');
+  el.style.color = type==='ok' ? 'var(--accent)' : 'var(--accent3)';
+  el.textContent = '▶ ' + msg;
+}
+
+// ─── TAD File interactive ─────────────────────────────────────────────────────
+let tadQueue = [];
+let tadLogs = [];
+function tadLog(msg, type) {
+  tadLogs.unshift(`<span class="log-${type}">${esc(msg)}</span>`);
+  if (tadLogs.length > 6) tadLogs.pop();
+  document.getElementById('tadLog').innerHTML = tadLogs.join('<br>');
+}
+function tadRender() {
+  const el = document.getElementById('tadState');
+  if (tadQueue.length === 0) { el.textContent = 'File : [ vide ]'; return; }
+  el.innerHTML = 'File : [ <strong style="color:var(--accent)">'
+    + tadQueue.map((v,i) => i===0 ? `<span style="color:var(--c-color)">${v} ←tête</span>` : v).join(' | ')
+    + '</strong> ]';
+}
+function tadCreate() { tadQueue = []; tadLogs = []; document.getElementById('tadLog').innerHTML=''; tadRender(); tadLog('créer() → file vide', 'ok'); }
+function tadEnqueue() {
+  const v = parseInt(document.getElementById('tadVal').value)||0;
+  tadQueue.push(v);
+  tadRender();
+  tadLog(`enfiler(${v}) → taille=${tadQueue.length}`, 'ok');
+}
+function tadDequeue() {
+  if (tadQueue.length===0) { tadLog('défiler() → ERREUR : file vide!', 'err'); return; }
+  const v = tadQueue.shift();
+  tadRender();
+  tadLog(`défiler() → ${v} extrait, taille=${tadQueue.length}`, 'ok');
+}
+function tadPeek() {
+  if (tadQueue.length===0) { tadLog('tête() → ERREUR : file vide!', 'err'); return; }
+  tadLog(`tête() → ${tadQueue[0]} (sans retirer)`, 'ok');
+}
+function tadSize() { tadLog(`taille() → ${tadQueue.length}`, 'ok'); }
+function tadEmpty() { tadLog(`estVide() → ${tadQueue.length===0}`, 'ok'); }
+
+// ─── Quiz ──────────────────────────────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  {q:"Quelle est la différence entre un <strong>tableau statique</strong> et un <strong>tableau alloué dynamiquement</strong> en C ?",opts:[
+    {t:"Le tableau statique est initialisé à zéro, le dynamique ne l'est pas.",ok:false,fb:"Non — ni l'un ni l'autre n'est garanti initialisé à zéro (sauf calloc pour le dynamique)."},
+    {t:"La taille du tableau statique est fixée à la compilation ; celle du dynamique peut être déterminée à l'exécution.",ok:true,fb:"✓ Exact ! int t[5] a une taille fixe. malloc(n*sizeof(int)) accepte n calculé au moment de l'exécution."},
+    {t:"Le tableau statique est sur le tas, le dynamique sur la pile.",ok:false,fb:"Non — c'est l'inverse : statique → pile (ou segment statique), dynamique → tas (heap)."}
+  ]},
+  {q:"Que retourne <code>malloc</code> si l'allocation échoue (mémoire insuffisante) ?",opts:[
+    {t:"Le programme plante automatiquement avec un message d'erreur.",ok:false,fb:"Non — malloc ne plante pas seul. Il retourne NULL, et c'est au programmeur de le vérifier (programmation défensive)."},
+    {t:"NULL",ok:true,fb:"✓ Correct ! malloc retourne NULL en cas d'échec. D'où l'importance de assert(p != NULL) ou d'un test explicite après chaque malloc."},
+    {t:"Un pointeur vers une zone de mémoire arbitraire.",ok:false,fb:"Non — malloc retourne NULL, pas un pointeur aléatoire."}
+  ]},
+  {q:"Quel est le rôle d'un <strong>constructeur</strong> dans une SDA abstraite ?",opts:[
+    {t:"Modifier l'état de la structure (ex : empiler un élément).",ok:false,fb:"Non — modifier l'état est le rôle d'un transformateur."},
+    {t:"Créer et initialiser une nouvelle instance de la structure.",ok:true,fb:"✓ Exact ! Le constructeur produit une instance valide (invariant respecté dès le départ)."},
+    {t:"Lire une valeur de la structure sans la modifier.",ok:false,fb:"Non — lire sans modifier est le rôle d'un accesseur."}
+  ]},
+  {q:"En OCaml, <code>let x = 42</code> suivi de <code>x &lt;- 43</code> provoque :",opts:[
+    {t:"x vaut maintenant 43.",ok:false,fb:"Non — x est une valeur immuable en OCaml. L'opérateur <- ne s'applique qu'aux références (ref) et aux champs mutable."},
+    {t:"Une erreur de compilation car x n'est pas une référence.",ok:true,fb:"✓ Correct ! Pour une valeur mutable, il faut écrire let x = ref 42 puis x := 43."},
+    {t:"Un avertissement mais le programme s'exécute.",ok:false,fb:"Non — c'est une erreur de type, pas un avertissement. OCaml refuse de compiler."}
+  ]},
+  {q:"Quelle est la différence entre un <strong>accesseur</strong> et un <strong>transformateur</strong> dans une SDA ?",opts:[
+    {t:"L'accesseur lit sans modifier l'état ; le transformateur modifie (ou retourne une nouvelle version).",ok:true,fb:"✓ Exact ! L'accesseur est une lecture pure ; le transformateur change l'état (style impératif) ou crée une nouvelle structure (style fonctionnel)."},
+    {t:"L'accesseur est plus rapide car il n'alloue pas de mémoire.",ok:false,fb:"Non — la distinction est conceptuelle (lecture vs modification), pas une question de performance."},
+    {t:"L'accesseur s'utilise uniquement en C, le transformateur uniquement en OCaml.",ok:false,fb:"Non — les deux concepts s'appliquent aux deux langages."}
+  ]},
+  {q:"Pourquoi dit-on que le typage de C est <strong>faible</strong> concernant les tableaux ?",opts:[
+    {t:"Parce que C ne vérifie pas les accès hors bornes à l'exécution.",ok:true,fb:"✓ Correct ! int t[5]; t[10] = 0; compile et s'exécute avec un comportement indéfini. OCaml lèverait Invalid_argument."},
+    {t:"Parce que C ne supporte pas les tableaux multidimensionnels.",ok:false,fb:"Non — C supporte très bien les tableaux multidimensionnels (int t[3][4])."},
+    {t:"Parce que les tableaux C sont plus lents que les tableaux OCaml.",ok:false,fb:"Non — les tableaux C sont généralement plus rapides (pas de vérification de bornes)."}
+  ]},
+  {q:"<code>int *p = &amp;a;</code> puis <code>free(p);</code> est :",opts:[
+    {t:"Correct si a est une variable locale.",ok:false,fb:"Non — on ne peut appeler free() que sur des pointeurs retournés par malloc/calloc/realloc. Appeler free() sur une variable locale est un comportement indéfini."},
+    {t:"Un comportement indéfini : free() ne s'applique qu'aux zones allouées par malloc.",ok:true,fb:"✓ Exact ! free(p) n'est valide que si p pointe vers une zone allouée dynamiquement avec malloc/calloc/realloc."},
+    {t:"Équivalent à déclarer a = 0.",ok:false,fb:"Non — free() ne remet pas à zéro la valeur, il libère la zone mémoire allouée dynamiquement."}
+  ]},
+  {q:"En OCaml, quelle est la différence entre <code>let lst2 = 0 :: lst</code> et <code>lst.(0) &lt;- 99</code> ?",opts:[
+    {t:"La première modifie lst en place ; la seconde crée une nouvelle liste.",ok:false,fb:"Non — c'est l'inverse ! :: crée une nouvelle liste sans toucher à lst ; la syntaxe <- modifie le tableau en place."},
+    {t:"La première crée une nouvelle liste (lst inchangé) ; la seconde modifie le tableau en place.",ok:true,fb:"✓ Exact ! :: est une opération immuable sur les listes. t.(i) <- v est une mutation sur les tableaux."},
+    {t:"Les deux sont équivalentes.",ok:false,fb:"Non — les listes OCaml sont immuables ; les tableaux OCaml sont mutables. Ce sont deux structures très différentes."}
+  ]},
+  {q:"Qu'est-ce qu'un <strong>pointeur pendouillant</strong> (dangling pointer) ?",opts:[
+    {t:"Un pointeur initialisé à NULL.",ok:false,fb:"Non — un pointeur NULL est un pointeur valide (qui ne pointe sur rien). Le pendouillant est différent."},
+    {t:"Un pointeur qui pointe vers une zone mémoire déjà libérée.",ok:true,fb:"✓ Exact ! Après free(p), p contient toujours l'ancienne adresse mais la zone est libérée. Déréférencer p est un comportement indéfini."},
+    {t:"Un pointeur vers une variable locale sortie de portée.",ok:false,fb:"C'est une description partiellement correcte d'un cas particulier, mais la définition générale est un pointeur vers une zone non valide — y compris après free()."}
+  ]},
+  {q:"L'intérêt principal de définir une SDA abstraite séparément de son implémentation est :",opts:[
+    {t:"La performance : l'abstraction supprime les vérifications inutiles.",ok:false,fb:"Non — l'abstraction n'améliore pas nécessairement les performances. Son intérêt est architectural."},
+    {t:"La modularité : on peut changer l'implémentation sans modifier le code qui utilise la SDA.",ok:true,fb:"✓ Exact ! Le programme insiste sur ce point : plusieurs implémentations concrètes sont interchangeables via une interface stable."},
+    {t:"La sécurité : l'abstraction empêche les accès concurrents.",ok:false,fb:"Non — l'abstraction ne gère pas la concurrence. C'est un problème différent."}
+  ]},
+  {q:"Que fait <code>calloc(n, sizeof(int))</code> de différent par rapport à <code>malloc(n * sizeof(int))</code> ?",opts:[
+    {t:"calloc alloue sur la pile, malloc sur le tas.",ok:false,fb:"Non — les deux allouent sur le tas (heap)."},
+    {t:"calloc initialise toutes les cases à zéro ; malloc laisse la mémoire non initialisée.",ok:true,fb:"✓ Correct ! calloc = malloc + initialisation à zéro. Plus sûr mais légèrement plus lent."},
+    {t:"calloc vérifie les débordements de tableau.",ok:false,fb:"Non — calloc n'ajoute pas de vérification de bornes."}
+  ]},
+  {q:"En OCaml, <code>let c = { valeur = 0 }</code> avec <code>type t = { mutable valeur : int }</code> — est-ce que <code>c</code> est mutable ?",opts:[
+    {t:"Oui, c.valeur est mutable donc c est entièrement mutable.",ok:false,fb:"Non — c lui-même (la liaison) est immuable ; seul le champ valeur peut être modifié. c <- autre_valeur serait une erreur."},
+    {t:"Le lien c est immuable, mais le champ c.valeur peut être modifié avec <-.",ok:true,fb:"✓ Exact ! c.valeur <- 42 est valide. Mais c := autre_record serait une erreur car c n'est pas une référence."},
+    {t:"Non, rien n'est mutable car la déclaration utilise let.",ok:false,fb:"Non — le champ valeur est déclaré mutable, donc c.valeur <- v est possible même avec let."}
+  ]},
+  {q:"Quelle est la complexité de l'opération <strong>enfiler</strong> dans une file implémentée par tableau circulaire ?",opts:[
+    {t:"O(n) car il faut décaler les éléments.",ok:false,fb:"Non — c'est précisément ce que le tableau circulaire évite : pas de décalage nécessaire grâce à l'indice circulaire."},
+    {t:"O(1) — on écrit directement à l'indice (tête + taille) % capacité.",ok:true,fb:"✓ Exact ! L'indice circulaire donne l'emplacement en temps constant sans décalage."},
+    {t:"O(log n) car la file est maintenue triée.",ok:false,fb:"Non — une file FIFO n'est pas triée, c'est une file de priorité qui peut nécessiter O(log n)."}
+  ]},
+  {q:"Pourquoi la notation <code>void*</code> en C est-elle moins sûre que les types paramétrés d'OCaml comme <code>'a list</code> ?",opts:[
+    {t:"void* est plus lent car il nécessite un transtypage.",ok:false,fb:"Non — void* peut même être plus rapide. La différence est de sécurité, pas de performance."},
+    {t:"void* perd l'information de type : le compilateur ne peut plus vérifier que les opérations sont cohérentes.",ok:true,fb:"✓ Exact ! Avec void*, on peut accidentellement traiter des int* comme des char* sans erreur de compilation. OCaml 'a list maintient le type du paramètre."},
+    {t:"void* ne peut pas pointer vers des structures complexes.",ok:false,fb:"Non — void* peut pointer vers n'importe quelle zone mémoire, quelle que soit sa structure."}
+  ]},
+  {q:"Parmi les affirmations suivantes, laquelle est VRAIE concernant la distinction SDA abstraite / implémentation ?",opts:[
+    {t:"Une SDA peut avoir plusieurs implémentations concrètes avec des complexités différentes.",ok:true,fb:"✓ Exact ! Une file peut être implementée par tableau circulaire (O(1)) ou liste chaînée simple (O(1) aussi, mais avec un malloc par élément). Le choix dépend du contexte."},
+    {t:"La SDA abstraite impose une implémentation unique pour garantir les performances.",ok:false,fb:"Non — c'est l'inverse : l'abstraction laisse libre le choix de l'implémentation."},
+    {t:"En C, on ne peut pas définir de SDA abstraite.",ok:false,fb:"Non — on peut définir une interface en C avec struct + pointeurs de fonctions ou simplement des fonctions travaillant sur une struct opaque."}
+  ]},
+  {q:"Après <code>int *p = malloc(sizeof(int)); *p = 5; free(p); printf(\"%d\", *p);</code> en C :",opts:[
+    {t:"Affiche 5 car la valeur est encore en mémoire.",ok:false,fb:"Non — même si cela peut « marcher » par chance, c'est un comportement indéfini. La zone est libérée, p est un dangling pointer."},
+    {t:"Comportement indéfini : p est un dangling pointer après free.",ok:true,fb:"✓ Exact ! Accéder à *p après free(p) est un comportement indéfini. En pratique : valeur corrompue, segfault, ou valeur « correcte » par hasard — mais jamais fiable."},
+    {t:"Erreur de compilation car on utilise p après free.",ok:false,fb:"Non — le compilateur C ne détecte généralement pas l'use-after-free. C'est un bug à l'exécution."}
+  ]},
+  {q:"En OCaml, quelle est la manière correcte de <strong>modifier</strong> une valeur entière liée par <code>let</code> ?",opts:[
+    {t:"<code>x &lt;- x + 1</code>",ok:false,fb:"Non — <- est pour les champs mutable de records et les cases de tableaux, pas pour les liaisons let simples."},
+    {t:"Créer une nouvelle liaison : <code>let x = x + 1</code> (dans un bloc) ou utiliser <code>let x = ref 0 in x := !x + 1</code>.",ok:true,fb:"✓ Exact ! Pour « modifier » une valeur immuable, on crée une nouvelle liaison. Pour une vraie mutation, on utilise ref avec := et !."},
+    {t:"<code>x = x + 1</code>",ok:false,fb:"Non — en OCaml, = est l'égalité structurelle (comparaison), pas l'affectation."}
+  ]},
+  {q:"Quelle opération de la SDA File est considérée comme un <strong>accesseur</strong> ?",opts:[
+    {t:"enfiler(x) — ajoute x à la file.",ok:false,fb:"Non — enfiler modifie l'état de la file. C'est un transformateur."},
+    {t:"tête() — retourne le premier élément sans le retirer.",ok:true,fb:"✓ Exact ! tête() lit sans modifier. estVide() et taille() sont aussi des accesseurs."},
+    {t:"défiler() — retire et retourne le premier élément.",ok:false,fb:"Non — défiler modifie l'état. C'est un transformateur."}
+  ]},
+  {q:"Un type <code>'a list</code> en OCaml est immuable. Que signifie concrètement « ajouter un élément à une liste » ?",opts:[
+    {t:"La liste originale est modifiée en place.",ok:false,fb:"Non — les listes OCaml sont immuables. Aucune opération ne les modifie."},
+    {t:"Une nouvelle liste est créée partageant la queue avec l'originale.",ok:true,fb:"✓ Exact ! 0 :: lst crée un nouveau nœud pointant vers lst. lst reste inchangée. Le partage de structure est efficace et sûr car tout est immuable."},
+    {t:"Une copie complète de la liste est effectuée.",ok:false,fb:"Non — OCaml ne copie pas toute la liste. Il crée un seul nouveau nœud et réutilise la queue existante (partage de structure)."}
+  ]},
+  {q:"Pourquoi utilise-t-on <code>g + (d - g) / 2</code> plutôt que <code>(g + d) / 2</code> pour calculer le milieu ?",opts:[
+    {t:"Pour éviter un débordement entier si g + d dépasse INT_MAX.",ok:true,fb:"✓ Exact ! Si g et d sont tous deux proches de INT_MAX, leur somme déborde. g + (d-g)/2 reste dans les bornes."},
+    {t:"Pour améliorer la précision du résultat.",ok:false,fb:"Non — les deux formules donnent le même résultat mathématique pour les entiers. La raison est l'overflow, pas la précision."},
+    {t:"Par convention uniquement, les deux sont équivalentes.",ok:false,fb:"Non — pour de grandes valeurs de g et d, (g+d)/2 peut provoquer un dépassement d'entier en C (undefined behavior pour int signé)."}
+  ]}
+];
+
+const QUIZ_SIZE = 10;
+let activeQuiz=[], quizAnswered=0, quizScore=0;
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function escAttr(s){return s.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function generateQuiz(){
+  activeQuiz=shuffle(ALL_QUESTIONS).slice(0,QUIZ_SIZE);
+  quizAnswered=0;quizScore=0;
+  document.getElementById('scorePanel').style.display='none';
+  document.getElementById('quizMeta').textContent=`${QUIZ_SIZE} questions — tirage aléatoire (${ALL_QUESTIONS.length} disponibles)`;
+  const area=document.getElementById('quizArea');
+  area.innerHTML='';
+  activeQuiz.forEach((q,idx)=>{
+    const opts=shuffle(q.opts);
+    const qid=`dq${idx}`;
+    area.innerHTML+=`
+      <div class="quiz-container" id="${qid}-wrap">
+        <div class="quiz-title">Question ${idx+1} / ${QUIZ_SIZE}</div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options" id="${qid}">
+          ${opts.map(o=>`<div class="quiz-option" data-ok="${o.ok}" data-fb="${escAttr(o.fb)}" onclick="answerDyn('${qid}',this)"><div class="quiz-indicator"></div>${o.t}</div>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="${qid}-fb"></div>
+      </div>`;
+  });
+  timerReset();timerStart();
+}
+
+function answerDyn(qid,optEl){
+  const container=document.getElementById(qid);
+  if(container.dataset.answered)return;
+  container.dataset.answered='1';
+  const isOk=optEl.dataset.ok==='true';
+  const opts=container.querySelectorAll('.quiz-option');
+  opts.forEach(o=>{o.classList.add('answered');o.onclick=null;});
+  optEl.classList.add(isOk?'correct':'wrong');
+  optEl.querySelector('.quiz-indicator').textContent=isOk?'✓':'✗';
+  if(!isOk)opts.forEach(o=>{if(o!==optEl)o.style.opacity=o.dataset.ok==='true'?'1':'.38';});
+  const fb=document.getElementById(`${qid}-fb`);
+  fb.textContent=optEl.dataset.fb;fb.classList.add('visible');
+  fb.style.color=isOk?'var(--accent)':'#f87171';
+  if(isOk)quizScore++;
+  if(++quizAnswered===QUIZ_SIZE)showScore();
+}
+function showScore(){
+  timerPause();
+  const pct=Math.round(quizScore/QUIZ_SIZE*100);
+  document.getElementById('scoreValue').textContent=`${quizScore} / ${QUIZ_SIZE}  (${pct}%)`;
+  document.getElementById('scoreTime').textContent=`Temps : ${document.getElementById('timerDigits').textContent}`;
+  const p=document.getElementById('scorePanel');p.style.display='block';
+  p.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ─── Timer ────────────────────────────────────────────────────────────────────
+let timerSeconds=0,timerInterval=null,timerRunning=false,timerVisible=true;
+function timerStart(){if(timerRunning)return;timerRunning=true;timerInterval=setInterval(()=>{timerSeconds++;updateTimerDisplay();},1000);document.getElementById('btnPause').textContent='⏸ Pause';document.getElementById('btnPause').classList.remove('paused');}
+function timerPause(){if(!timerRunning)return;clearInterval(timerInterval);timerRunning=false;}
+function timerToggle(){if(timerRunning){timerPause();document.getElementById('btnPause').textContent='▶ Reprendre';document.getElementById('btnPause').classList.add('paused');}else timerStart();}
+function timerReset(){timerPause();timerSeconds=0;updateTimerDisplay();document.getElementById('btnPause').textContent='⏸ Pause';document.getElementById('btnPause').classList.remove('paused');}
+function timerToggleVisible(){timerVisible=!timerVisible;document.getElementById('timerDigits').classList.toggle('hidden-timer',!timerVisible);document.getElementById('btnVisibility').textContent=timerVisible?'👁 Masquer':'👁 Afficher';}
+function updateTimerDisplay(){const m=Math.floor(timerSeconds/60).toString().padStart(2,'0'),s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDigits').textContent=`${m}:${s}`;}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  setTimeout(()=>{toggleCard('card1');generateQuiz();},200);
+});
+</script>
+</body>
+</html>
